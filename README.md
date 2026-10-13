@@ -10,7 +10,7 @@ rättningsmöjlighet.
 | ------------- | ------------------------------ | -------------------- |
 | Lokal         | http://localhost:8081          | valfri               |
 | Dev/demo      | <PUBLIC_URL>  | `develop`            |
-| Produktion    | <PUBLIC_URL>  | `main`               |
+| Produktion    | https://traningsreturen.mimer.nu | `main`             |
 
 - [docs/drift-portainer.md](docs/drift-portainer.md): drift i Portainer,
   TLS-certifikat, Keycloak-inställningar, nollställning av data, felsökning
