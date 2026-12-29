@@ -126,6 +126,7 @@ På klienten `traningsreturen-app` i realmen `onecore`:
 
 Roller (`employee`, `manager`, `admin`) och attribut-mappers är samma som
 lokalt, se [README](../README.md#koppla-mot-mimers-befintliga-keycloak-ad).
+Där beskrivs också klienten `traningsreturen-sync`, som hämtar alla anställda.
 
 ### 4. Stack (Portainer → Stacks → Add stack)
 
@@ -136,7 +137,8 @@ lokalt, se [README](../README.md#koppla-mot-mimers-befintliga-keycloak-ad).
 - Enable relative path volumes: av
 - Environment variables: `DB_PASSWORD`, lösenordet till
   `<DB_USER>` (från IT). Övriga databasinställningar har
-  dev-värdena som standard i compose-filen.
+  dev-värdena som standard i compose-filen. Sätt även
+  `KEYCLOAK_SYNC_CLIENT_SECRET` för att hämta alla anställda från Keycloak.
 - **Deploy the stack**. Första bygget tar några minuter.
 
 Efter en redeploy kan sidan ge **HTTP 502** i upp till någon minut, medan
@@ -261,6 +263,7 @@ KEYCLOAK_REALM=onecore
 DB_NAME=traningsreturen-prod
 DB_USER=<DB_USER>
 DB_PASSWORD=<prod-inloggningens lösenord från IT>
+KEYCLOAK_SYNC_CLIENT_SECRET=<hemligheten för klienten traningsreturen-sync i auth.mimer.nu>
 ```
 
 Databasnamn och inloggning för prod är preliminära tills IT har skapat dem.
@@ -294,7 +297,8 @@ avslutande `/` och utan `:443` när standardporten används.
    `https://traningsreturen.mimer.nu` (uttryckligen; `+` räckte inte i
    `auth.mimer.nu`), klientrollerna
    `employee`/`manager`/`admin` mappade från AD-grupper, och mappers för
-   `jobTitle`, `officeLocation` och `managerId` (se
+   `jobTitle`, `officeLocation` och `managerId`, samt klienten
+   `traningsreturen-sync` med rollen `view-users` (se
    [README](../README.md#koppla-mot-mimers-befintliga-keycloak-ad)).
 5. **Stack:** Stacks → Add stack
    - Name: `traningsreturen-prod`

@@ -1,4 +1,5 @@
 import dotenv from 'dotenv'
+import type { DirectoryConnection } from './directory/keycloak'
 import { DEFAULT_RULES_CONFIG, RulesConfig } from './rules/types'
 
 dotenv.config()
@@ -40,6 +41,8 @@ export interface AppConfig {
   }
   /** Create app users automatically on first login (name from token claims). */
   autoProvisionUsers: boolean
+  /** Nightly import of employees from Keycloak; null (off) without a client secret. */
+  directorySync: DirectoryConnection | null
   db: {
     host: string
     port: number
@@ -63,16 +66,27 @@ export function loadConfig(): AppConfig {
     authMode === 'oidc'
       ? required('OIDC_ISSUER')
       : optional('OIDC_ISSUER', 'http://localhost:8080/realms/traningsreturen')
+  const jwksUri = optional('OIDC_JWKS_URI', `${issuer}/protocol/openid-connect/certs`)
+  const syncClientSecret = optional('KEYCLOAK_SYNC_CLIENT_SECRET', '')
   return {
     port: optionalInt('PORT', 4000),
     authMode,
     oidc: {
       issuer,
-      jwksUri: optional('OIDC_JWKS_URI', `${issuer}/protocol/openid-connect/certs`),
+      jwksUri,
       audience: process.env.OIDC_AUDIENCE ?? null,
       clientId: optional('OIDC_CLIENT_ID', 'traningsreturen-app'),
     },
     autoProvisionUsers: optionalBool('AUTO_PROVISION_USERS', false),
+    directorySync:
+      authMode === 'oidc' && syncClientSecret
+        ? {
+            // From the JWKS URL, which is the address the backend reaches Keycloak on.
+            realmUrl: jwksUri.replace(/\/protocol\/openid-connect\/certs$/, ''),
+            clientId: optional('KEYCLOAK_SYNC_CLIENT_ID', 'traningsreturen-sync'),
+            clientSecret: syncClientSecret,
+          }
+        : null,
     db: {
       host: optional('DB_HOST', 'localhost'),
       port: optionalInt('DB_PORT', 1433),

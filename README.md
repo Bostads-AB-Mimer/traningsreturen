@@ -118,6 +118,20 @@ Appen kan använda den delade instansen `https://auth.dev.mimer.nu/realms/onecor
    `manager_id` sätts; chefen flaggas samtidigt som delegeringsbar. Har chefen
    inte loggat in ännu lämnas relationen tom och läker automatiskt vid en
    senare inloggning.
+8. **Alla anställda hämtas från Keycloak** när backend startar och varje natt
+   kl. 03:00 UTC, om `KEYCLOAK_SYNC_CLIENT_SECRET` är satt. Aktiva användare
+   vars `employeeId` börjar på `YY` får ett konto med namn, titel, avdelning
+   och chef utan att ha loggat in, så chefskopplingen fungerar från start.
+   Tomma värden skriver aldrig över befintliga, och konton inaktiveras aldrig
+   automatiskt. Kräver en egen klient i realmen:
+   - Client ID `traningsreturen-sync`, **Client authentication** på och bara
+     **Service accounts roles** ikryssat som flöde
+   - Fliken **Service accounts roles** → Assign role → klientrollen
+     `realm-management` → `view-users`
+   - Hemligheten finns under **Credentials**
+
+   Attributen i Keycloak fylls på av OneCores jobb
+   `sync-keycloak-entra-id-attributes`, som därför behöver köras regelbundet.
 
 ## Miljövariabler
 
@@ -138,6 +152,8 @@ Se [.env.template](.env.template). De viktigaste:
 | `CORS_ORIGIN`                     | Tillåten frontend-origin                                              | –                     |
 | `OIDC_CLIENT_ID`                  | Klient-id; även källa för klientroller (`resource_access.<id>.roles`) | `traningsreturen-app` |
 | `AUTO_PROVISION_USERS`            | Skapa app-användare automatiskt vid första AD-inloggning              | `false`               |
+| `KEYCLOAK_SYNC_CLIENT_SECRET`     | Hemlighet för `traningsreturen-sync`; slår på nattlig hämtning av anställda | – (av)          |
+| `KEYCLOAK_SYNC_CLIENT_ID`         | Klient-id för hämtningen                                              | `traningsreturen-sync` |
 
 ### Variabler som bara gäller den lokala compose-Keycloaken
 

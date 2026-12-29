@@ -18,6 +18,8 @@
 #   HTTPS_PORT, HTTP_PORT  host ports for nginx 443/80 (dev: 8443, 8081)
 #   KEYCLOAK_URL           Keycloak base URL (dev: https://auth.dev.mimer.nu)
 #   KEYCLOAK_REALM         realm (default onecore)
+#   KEYCLOAK_SYNC_CLIENT_SECRET  secret for the traningsreturen-sync client; the nightly
+#                          employee import is off without it
 #   CERTS_VOLUME           external volume with the cert (default traningsreturen-certs)
 #   AUTH_MIMER_NU_IP       internal IP the backend uses for auth.mimer.nu (default <AUTH_MIMER_NU_IP>)
 services:
@@ -40,6 +42,7 @@ services:
       OIDC_JWKS_URI: ${KEYCLOAK_URL:-https://auth.dev.mimer.nu}/realms/${KEYCLOAK_REALM:-onecore}/protocol/openid-connect/certs
       OIDC_CLIENT_ID: traningsreturen-app
       AUTO_PROVISION_USERS: 'true'
+      KEYCLOAK_SYNC_CLIENT_SECRET: ${KEYCLOAK_SYNC_CLIENT_SECRET:-}
       DB_HOST: ${DB_HOST:?set DB_HOST}
       DB_PORT: ${DB_PORT:-1433}
       DB_USER: ${DB_USER:?set DB_USER}
